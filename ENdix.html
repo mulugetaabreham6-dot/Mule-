@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mule General Broker | ሙሌ አጠቃላይ የኮሚሽን ሥራ</title>
+<style>
+  body{font-family:Arial,sans-serif;margin:0;background:#f5f5f5;color:#222}
+  header{background:#3d4f1f;color:#c8e04a;padding:16px;text-align:center}
+  .wrap{max-width:900px;margin:auto;padding:12px}
+  .card{background:#fff;border-radius:8px;padding:14px;margin:12px 0;box-shadow:0 1px 3px #0002}
+  label{display:block;margin-top:8px;font-weight:bold}
+  select,input{width:100%;padding:8px;margin-top:4px;box-sizing:border-box}
+  button,.btn{background:#3d4f1f;color:#c8e04a;border:0;padding:10px 16px;border-radius:6px;margin-top:10px;text-decoration:none;display:inline-block;cursor:pointer}
+  .row{display:flex;gap:8px;flex-wrap:wrap}.row>div{flex:1;min-width:140px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Mule General Broker</h1>
+  <p id="tag">ሙሌ አጠቃላይ የኮሚሽን ሥራ | ቤት፣ ቦታ፣ መጋዘን፣ መኪና እና የጉዳይ ማስፈጸም | ለቡ፣ አዲስ አበባ</p>
+  <button onclick="toggleLang()">English / አማርኛ</button>
+</header>
+<div class="wrap">
+  <div class="card">
+    <a class="btn" href="tel:+251921029336">ደውሉልን</a>
+    <a class="btn" href="https://t.me/+251921029336">ቴሌግራም</a>
+  </div>
+
+  <div class="card">
+    <h2>ማስታወቂያ አስገባ</h2>
+    <label>ዓይነት</label>
+    <select id="kind" onchange="showForm()">
+      <option value="">ምረጥ</option>
+      <option value="car">መኪና</option>
+      <option value="house">ቤት</option>
+      <option value="land">ቦታ / መጋዘን</option>
+    </select>
+
+    <div id="carForm" class="hidden">
+      <div class="row">
+        <div><label>ብራንድ</label><select id="brand" onchange="fillModels()"></select></div>
+        <div><label>ሞዴል</label><select id="model"></select></div>
+      </div>
+      <div class="row">
+        <div><label>ቀለም</label><select id="color"></select></div>
+        <div><label>ነዳጅ</label><select id="fuel"></select></div>
+        <div><label>ዓመተ ምርት</label><select id="year"></select></div>
+      </div>
+    </div>
+
+    <div id="houseForm" class="hidden">
+      <div class="row">
+        <div><label>የቤት ዓይነት</label><select id="htype"></select></div>
+        <div><label>የመኝታ ክፍል</label><select id="beds"></select></div>
+        <div><label>ስፋት (ካሬ)</label><select id="size"></select></div>
+      </div>
+    </div>
+
+    <div id="landForm" class="hidden">
+      <div class="row">
+        <div><label>ዓይነት</label><select id="ltype"></select></div>
+        <div><label>ስፋት (ካሬ)</label><select id="lsize"></select></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div><label>አካባቢ</label><select id="area"></select></div>
+      <div><label>ዋጋ (ብር)</label><input id="price" type="number" placeholder="30000000"></div>
+    </div>
+    <button onclick="saveAd()">አስገባ</button>
+  </div>
+
+  <div class="card">
+    <h2>ማስታወቂያዎች</h2>
+    <div id="ads"></div>
+  </div>
+</div>
+
+<script>
+const models={
+  'ቶዮታ':['ቪትዝ','ያሪስ','ኮሮላ','ካምሪ','ሃይላክስ','ላንድክሩዘር','ራቭ ፎር','ፕራዶ'],
+  'ሱዙኪ':['ዲዛየር','ስዊፍት','አልቶ','ሲያዝ','ቪታራ'],
+  'ሂዩንዳይ':['i10','i20','አክሰንት','ኤላንትራ','ቱሶን'],
+  'ቮልክስዋገን':['ፖሎ','ጎልፍ','ጄታ','ቲጓን'],
+  'ኒሳን':['ሰኒ','ኤክስ ትሬይል','ፓትሮል'],
+  'ሚትሱቢሺ':['ላንሰር','ፓጄሮ','L200'],
+  'ሆንዳ':['ፊት','ሲቪክ','CR-V'],
+  'ቢዋይዲ':['ዶልፊን','አትቶ 3','ሲጋል']
+};
+const colors=['ነጭ','ጥቁር','ብር','ግራጫ','ቀይ','ሰማያዊ','አረንጓዴ','ወርቃማ'];
+const fuels=['ቤንዚን','ናፍጣ','ኤሌክትሪክ','ሃይብሪድ'];
+const years=[];for(let y=2026;y>=1995;y--)years.push(y);
+const htypes=['ቪላ','ጂ ፕላስ ዋን','ጂ ፕላስ ቱ','ጂ ፕላስ ሥሪ','አፓርትመንት','ኮንዶሚኒየም'];
+const beds=['1','2','3','4','5','6+'];
+const sizes=[50,75,100,150,200,250,300,400,500,750,1000,2000];
+const ltypes=['የመኖሪያ ቦታ','የንግድ ቦታ','መጋዘን'];
+const areas=['ለቡ','ቦሌ','ሲኤምሲ','ሃያ ሁለት','ሳሪስ','ኮተቤ','ጀሞ','ላፍቶ','ጉለሌ','ካዛንችስ','ሌላ'];
+
+function fill(id,list){document.getElementById(id).innerHTML=list.map(x=>'<option>'+x+'</option>').join('')}
+fill('brand',Object.keys(models));fillModels();
+fill('color',colors);fill('fuel',fuels);fill('year',years);
+fill('htype',htypes);fill('beds',beds);fill('size',sizes);
+fill('ltype',ltypes);fill('lsize',sizes);fill('area',areas);
+function fillModels(){fill('model',models[document.getElementById('brand').value])}
+function showForm(){
+  const k=document.getElementById('kind').value;
+  ['car','house','land'].forEach(f=>document.getElementById(f+'Form').classList.toggle('hidden',f!==k));
+}
+function v(id){return document.getElementById(id).value}
+function saveAd(){
+  const k=v('kind');if(!k){alert('ዓይነት ምረጥ');return}
+  let text='';
+  if(k==='car')text=v('brand')+' '+v('model')+'፣ '+v('color')+'፣ '+v('fuel')+'፣ '+v('year');
+  if(k==='house')text=v('htype')+'፣ '+v('beds')+' መኝታ፣ '+v('size')+' ካሬ';
+  if(k==='land')text=v('ltype')+'፣ '+v('lsize')+' ካሬ';
+  text+='፣ '+v('area')+'፣ '+Number(v('price')||0).toLocaleString()+' ብር';
+  const ads=JSON.parse(localStorage.getItem('ads')||'[]');ads.unshift(text);
+  localStorage.setItem('ads',JSON.stringify(ads));showAds();
+}
+function showAds(){
+  const ads=JSON.parse(localStorage.getItem('ads')||'[]');
+  document.getElementById('ads').innerHTML=ads.map(a=>'<div class="card">'+a+'</div>').join('')||'ገና ማስታወቂያ የለም';
+}
+showAds();
+function toggleLang(){alert('የእንግሊዝኛ ትርጉም በሚቀጥለው ደረጃ ይጨመራል')}
+</script>
+</body>
+</html>
